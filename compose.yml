@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: spa_salon
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${SPA_DB_PASSWORD:-spa_local_demo}
+    volumes:
+      - spa_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d spa_salon"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    environment:
+      SPA_DB_URL: jdbc:postgresql://db:5432/spa_salon
+      SPA_DB_USER: postgres
+      SPA_DB_PASSWORD: ${SPA_DB_PASSWORD:-spa_local_demo}
+      SPA_DEMO: "true"
+      SPA_BIND_ADDRESS: 0.0.0.0
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+volumes:
+  spa_data:
